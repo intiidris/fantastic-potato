@@ -1,0 +1,30 @@
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    
+    // Otomatis buat header jika sheet masih kosong
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["Timestamp", "Employee", "Action", "Lat", "Lng", "Distance_Meter", "Note", "Photo_Base64"]);
+    }
+    
+    // Simpan data absensi baru
+    sheet.appendRow([
+      new Date(),
+      data.employee || "N/A",
+      data.action || "N/A",
+      data.lat || 0,
+      data.lng || 0,
+      data.distance || 0,
+      data.note || "-",
+      data.photo || "No Photo"
+    ]);
+    
+    return ContentService.createTextOutput(JSON.stringify({"result": "success", "message": "Data saved"}))
+      .setMimeType(ContentService.MimeType.JSON);
+      
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({"result": "error", "message": err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
